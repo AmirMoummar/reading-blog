@@ -1,0 +1,19 @@
+{
+  "name": "دفتر القراءة والمدونة",
+  "short_name": "دفتر القراءة",
+  "description": "تطبيق شخصي لتتبع القراءة، تدوين الفوائد والتلخيصات، والمدونة الحرة",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1c1c1e",
+  "theme_color": "#2f3a36",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
