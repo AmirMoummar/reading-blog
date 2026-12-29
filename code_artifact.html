@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دفتر القراءة والمدونة</title>
+  <!-- خط عربي مريح وواضح (مع بدائل نظام احتياطية للعمل بدون إنترنت) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       1. متغيرات الألوان والسمات (Dark / Light)
+       ========================================= */
+    :root {
+      --font-main: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.22s ease;
+
+      /* الوضع الداكن الافتراضي (Dark Earthy Slate & Sage) */
+      --bg-body: #121417;
+      --bg-sidebar: #16191e;
+      --bg-card: #1e2228;
+      --bg-card-hover: #242931;
+      --bg-input: #15181d;
+      --border-color: #2b313a;
+      --text-main: #e8eaed;
+      --text-secondary: #9aa0a6;
+      --text-muted: #707782;
+
+      --accent-sage: #5c7a67;
+      --accent-sage-hover: #70947d;
+      --accent-sage-soft: rgba(92, 122, 103, 0.18);
+      --accent-blue: #546e7a;
+      --accent-blue-soft: rgba(84, 110, 122, 0.2);
+      --accent-amber: #a88754;
+      --accent-amber-soft: rgba(168, 135, 84, 0.18);
+      --accent-danger: #9e5454;
+      --accent-danger-soft: rgba(158, 84, 84, 0.18);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-body: #f4f5f3;
+      --bg-sidebar: #eaece8;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f9faf8;
+      --bg-input: #f4f5f3;
+      --border-color: #d9ddd7;
+      --text-main: #1f2421;
+      --text-secondary: #565e59;
+      --text-muted: #7d8580;
+
+      --accent-sage: #4a6b56;
+      --accent-sage-hover: #3b5745;
+      --accent-sage-soft: rgba(74, 107, 86, 0.12);
+      --accent-blue: #46606d;
+      --accent-blue-soft: rgba(70, 96, 109, 0.12);
+      --accent-amber: #91703e;
+      --accent-amber-soft: rgba(145, 112, 62, 0.12);
+      --accent-danger: #a14343;
+      --accent-danger-soft: rgba(161, 67, 67, 0.12);
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.06);
+      --shadow-lg: 0 12px 32px rgba(31, 36, 33, 0.14);
+    }
+
+    /* =========================================
+       2. الإعدادات الأساسية والهيكل العام
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-main);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a, button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* القائمة الجانبية لسطح المكتب */
+    .sidebar {
+      width: 265px;
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: right;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-sage-soft);
+      color: var(--text-main);
+      border-color: rgba(112, 148, 125, 0.35);
+      font-weight: 700;
+    }
+
+    .nav-btn.active svg {
+      color: var(--accent-sage-hover);
+    }
+
+    .sidebar-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-footer-title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+      margin-bottom: 2px;
+    }
+
+    .tool-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: right;
+    }
+
+    .tool-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-sage);
+    }
+
+    /* الشريط العلوي للجوال */
+    .mobile-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 8px;
+      z-index: 50;
+      justify-content: space-around;
+    }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-width: 58px;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--accent-sage-hover);
+      background: var(--accent-sage-soft);
+      font-weight: 700;
+    }
+
+    /* المحتوى الرئيسي */
+    .main-content {
+      flex: 1;
+      padding: 28px 34px;
+      max-width: 1240px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .page-header h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    /* =========================================
+       3. الأزرار، البطاقات، والحقول
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-sage);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-sage-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-sage);
+    }
+
+    .btn-blue {
+      background: var(--accent-blue-soft);
+      color: var(--text-main);
+      border-color: rgba(84, 110, 122, 0.4);
+    }
+
+    .btn-blue:hover {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--accent-danger-soft);
+      color: var(--accent-danger);
+      border-color: rgba(158, 84, 84, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-sage);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-sage-hover);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.75;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    /* الشارات (Badges) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-sage {
+      background: var(--accent-sage-soft);
+      color: var(--accent-sage-hover);
+      border-color: rgba(112, 148, 125, 0.25);
+    }
+
+    .badge-blue {
+      background: var(--accent-blue-soft);
+      color: #8fb1c0;
+      border-color: rgba(84, 110, 122, 0.3);
+    }
+
+    [data-theme="light"] .badge-blue {
+      color: var(--accent-blue);
+    }
+
+    .badge-amber {
+      background: var(--accent-amber-soft);
+      color: #c9a66b;
+      border-color: rgba(168, 135, 84, 0.3);
+    }
+
+    [data-theme="light"] .badge-amber {
+      color: var(--accent-amber);
+    }
+
+    /* شريط التقدم */
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-sage), var(--accent-sage-hover));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* أشرطة الفلترة */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pill:hover {
+      border-color: var(--accent-sage);
+      color: var(--text-main);
+    }
+
+    .pill.active {
+      background: var(--accent-sage);
+      border-color: var(--accent-sage);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* =========================================
+       4. تنسيقات لوحة التحكم (Dashboard)
+       ========================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    /* رسم بياني بسيط بـ CSS لآخر 7 أيام */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      height: 185px;
+      padding: 20px 8px 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .bar-val {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 34px;
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      background: var(--bg-input);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: linear-gradient(180deg, var(--accent-sage-hover), var(--accent-sage));
+      border-radius: 6px 6px 0 0;
+      transition: height 0.4s ease;
+      min-height: 2px;
+    }
+
+    .bar-day {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .chart-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 8px;
+    }
+
+    .chart-labels span {
+      flex: 1;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* شبكات الكتب والفوائد والمقالات */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 16px;
+    }
+
+    .book-card, .note-card, .post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .book-card:hover, .note-card:hover, .post-card:hover {
+      border-color: rgba(112, 148, 125, 0.45);
+      background: var(--bg-card-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .book-title, .post-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .book-author {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .note-card {
+      border-right: 4px solid var(--accent-sage);
+    }
+
+    .note-card.type-summary {
+      border-right-color: var(--accent-blue);
+    }
+
+    .note-card.type-idea {
+      border-right-color: var(--accent-amber);
+    }
+
+    .note-content {
+      font-size: 0.96rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: var(--text-main);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    /* =========================================
+       5. القسم التفاعلي (Review & Quiz)
+       ========================================= */
+    .review-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .flashcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px 26px;
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .flashcard-answer {
+      margin-top: 22px;
+      padding: 20px;
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      border-right: 4px solid var(--accent-sage);
+      text-align: right;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .flashcard-answer.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      text-align: right;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.94rem;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--accent-sage);
+    }
+
+    .quiz-option.correct {
+      background: var(--accent-sage-soft);
+      border-color: var(--accent-sage-hover);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .quiz-option.wrong {
+      background: var(--accent-danger-soft);
+      border-color: var(--accent-danger);
+    }
+
+    /* =========================================
+       6. النوافذ المنبثقة (Modals) والإشعارات (Toasts)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal.modal-lg {
+      max-width: 780px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .article-body {
+      font-size: 1.04rem;
+      line-height: 2;
+      white-space: pre-wrap;
+      color: var(--text-main);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-sage);
+      color: var(--text-main);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+    }
+
+    .empty-state p {
+      margin-bottom: 12px;
+    }
+
+    /* التجاوب مع الشاشات الصغيرة */
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .sidebar {
+        display: none;
+      }
+      .mobile-header, .mobile-nav {
+        display: flex;
+      }
+      .main-content {
+        padding: 18px 14px 92px;
+      }
+      .toast-container {
+        bottom: 82px;
+        left: 14px;
+        right: 14px;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي للجوال -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="brand-icon" style="width:34px;height:34px;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      </div>
+      <strong style="font-size:1rem;">دفتر القراءة والمدونة</strong>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="icon-btn" id="mobileBackupBtn" title="تصدير نسخة احتياطية">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="icon-btn theme-toggle-btn" title="تبديل الوضع الليلي / النهاري">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- القائمة الجانبية لسطح المكتب -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </div>
+        <div>
+          <h1>دفتر القراءة والمدونة</h1>
+          <span>مكتبتك الشخصية وعقلك الثاني</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="dashboard">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          لوحة التحكم
+        </button>
+        <button class="nav-btn" data-tab="books">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          المكتبة والتصنيفات
+        </button>
+        <button class="nav-btn" data-tab="notes">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          الفوائد والتلخيصات
+        </button>
+        <button class="nav-btn" data-tab="blog">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          المدونة والكتابات الحرة
+        </button>
+        <button class="nav-btn" data-tab="review">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          المراجعة التفاعلية
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-title">الإعدادات والنسخ الاحتياطي</div>
+        <button class="tool-btn theme-toggle-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/></svg>
+          <span id="themeLabel">التبديل للوضع النهاري</span>
+        </button>
+        <button class="tool-btn" id="exportJsonBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          تصدير نسخة احتياطية (JSON)
+        </button>
+        <button class="tool-btn" id="importJsonBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          استيراد نسخة احتياطية
+        </button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" />
+      </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+
+      <!-- ============================
+           القسم 1: لوحة التحكم
+           ============================ -->
+      <section id="tab-dashboard" class="section-view active">
+        <div class="page-header">
+          <div>
+            <h2>أهلاً بك في دفتر القراءة</h2>
+            <p id="todayDateText">تاريخ اليوم</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="openBookModal()">+ إضافة كتاب</button>
+            <button class="btn btn-primary" onclick="openNoteModal()">+ تدوين فائدة</button>
+          </div>
+        </div>
+
+        <!-- بطاقات الإحصائيات -->
+        <div class="stats-grid" id="dashboardStats"></div>
+
+        <!-- تسجيل القراءة اليومية + الرسم البياني -->
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 style="margin-bottom:14px;font-size:1.08rem;">سجّل صفحات اليوم</h3>
+            <form id="quickLogForm">
+              <div class="form-group">
+                <label for="quickLogBook">اختر الكتاب</label>
+                <select id="quickLogBook" class="form-control" required></select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="quickLogPages">عدد الصفحات المقروءة اليوم</label>
+                  <input type="number" id="quickLogPages" class="form-control" min="1" max="500" placeholder="مثلاً: 15" required />
+                </div>
+                <div class="form-group" style="display:flex;align-items:flex-end;">
+                  <button type="submit" class="btn btn-primary" style="width:100%;">حفظ القراءة اليومية</button>
+                </div>
+              </div>
+            </form>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">
+              سيتم تحديث تقدم الكتاب، سجل اليوم، وإجمالي الصفحات تلقائياً.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <h3 style="font-size:1.08rem;">نشاط القراءة (آخر 7 أيام)</h3>
+              <span class="badge badge-sage" id="weekTotalBadge">0 صفحة</span>
+            </div>
+            <div class="bar-chart" id="weeklyBarChart"></div>
+            <div class="chart-labels" id="weeklyChartLabels"></div>
+          </div>
+        </div>
+
+        <!-- الكتب التي أقرأها حالياً -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="font-size:1.08rem;">تقدم الكتب الحالية</h3>
+            <button class="btn btn-secondary btn-sm" onclick="switchTab('books')">عرض المكتبة كاملة</button>
+          </div>
+          <div id="currentBooksProgress" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============================
+           القسم 2: المكتبة والتصنيفات
+           ============================ -->
+      <section id="tab-books" class="section-view">
+        <div class="page-header">
+          <div>
+            <h2>المكتبة والتصنيفات</h2>
+            <p>نظّم كتبك حسب التصنيف وتابع حالة قراءتك ونسبة الإنجاز.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="openCategoryModal()">+ تصنيف جديد</button>
+            <button class="btn btn-primary" onclick="openBookModal()">+ إضافة كتاب جديد</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="pill-group" id="bookCategoryPills"></div>
+        </div>
+        <div class="filter-bar">
+          <select id="bookStatusFilter" class="form-control" style="max-width:220px;">
+            <option value="all">كل الحالات</option>
+            <option value="reading">أقرأه حالياً</option>
+            <option value="completed">أتممته</option>
+            <option value="wishlist">قائمة الانتظار</option>
+          </select>
+        </div>
+
+        <div id="booksGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- ============================
+           القسم 3: الفوائد والتلخيصات
+           ============================ -->
+      <section id="tab-notes" class="section-view">
+        <div class="page-header">
+          <div>
+            <h2>الفوائد والتلخيصات</h2>
+            <p>بطاقات البحث العلمي المرتبطة بكتبك مع التوثيق برقم الصفحة.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="exportNotesTextBtn">تصدير الفوائد كنص منسق</button>
+            <button class="btn btn-primary" onclick="openNoteModal()">+ إضافة بطاقة فائدة</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="noteSearchInput" class="form-control" placeholder="ابحث في الفوائد أو الوسوم..." style="flex:1;min-width:200px;" />
+          <select id="noteBookFilter" class="form-control" style="max-width:220px;"></select>
+          <select id="noteTypeFilter" class="form-control" style="max-width:190px;">
+            <option value="all">كل الأنواع</option>
+            <option value="quote">فائدة / اقتباس</option>
+            <option value="summary">تلخيص</option>
+            <option value="idea">فكرة للبحث</option>
+          </select>
+        </div>
+
+        <div id="notesGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- ============================
+           القسم 4: المدونة والكتابات الحرة
+           ============================ -->
+      <section id="tab-blog" class="section-view">
+        <div class="page-header">
+          <div>
+            <h2>المدونة والكتابات الحرة</h2>
+            <p>مساحة هادئة لكتابة مقالاتك، خواطرك، ومسوداتك البحثية.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openPostModal()">+ مقال جديد</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="pill-group" id="blogStatusPills">
+            <button class="pill active" data-status="all">الكل</button>
+            <button class="pill" data-status="published">منشور</button>
+            <button class="pill" data-status="draft">مسودة</button>
+          </div>
+        </div>
+
+        <div id="blogGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- ============================
+           القسم 5: المراجعة التفاعلية
+           ============================ -->
+      <section id="tab-review" class="section-view">
+        <div class="page-header">
+          <div>
+            <h2>المراجعة التفاعلية</h2>
+            <p>راجع فوائدك بذكاء عبر البطاقات، أسئلة النقاش والتأمل، والاختبارات السريعة.</p>
+          </div>
+        </div>
+
+        <div class="review-tabs">
+          <button class="pill active" data-rmode="flashcard">بطاقات المراجعة (Flashcards)</button>
+          <button class="pill" data-rmode="discussion">النقاش والتأمل الذاتي</button>
+          <button class="pill" data-rmode="quiz">اختبار سريع من فوائدك</button>
+        </div>
+
+        <div id="reviewArea"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- شريط التنقل السفلي للجوال -->
+  <nav class="mobile-nav">
+    <button class="mobile-nav-btn active" data-tab="dashboard">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="books">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>المكتبة</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="notes">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>الفوائد</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="blog">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>المدونة</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="review">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>المراجعة</span>
+    </button>
+  </nav>
+
+  <!-- ============================
+       النوافذ المنبثقة (Modals)
+       ============================ -->
+
+  <!-- نافذة إضافة/تعديل كتاب -->
+  <div class="modal-backdrop" id="bookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة كتاب جديد</h3>
+        <button class="icon-btn" onclick="closeModal('bookModal')">✕</button>
+      </div>
+      <form id="bookForm">
+        <div class="form-group">
+          <label for="bookTitle">عنوان الكتاب</label>
+          <input type="text" id="bookTitle" class="form-control" required placeholder="مثال: العقد الفريد" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookAuthor">المؤلف</label>
+            <input type="text" id="bookAuthor" class="form-control" required placeholder="اسم المؤلف" />
+          </div>
+          <div class="form-group">
+            <label for="bookCategory">التصنيف</label>
+            <select id="bookCategory" class="form-control" required></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookTotalPages">إجمالي الصفحات</label>
+            <input type="number" id="bookTotalPages" class="form-control" min="1" required placeholder="مثلاً: 320" />
+          </div>
+          <div class="form-group">
+            <label for="bookReadPages">الصفحة الحالية</label>
+            <input type="number" id="bookReadPages" class="form-control" min="0" value="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bookStatus">حالة القراءة</label>
+          <select id="bookStatus" class="form-control">
+            <option value="reading">أقرأه حالياً</option>
+            <option value="wishlist">قائمة الانتظار</option>
+            <option value="completed">أتممته</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('bookModal')">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ الكتاب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة تصنيف جديد -->
+  <div class="modal-backdrop" id="categoryModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>إضافة تصنيف جديد</h3>
+        <button class="icon-btn" onclick="closeModal('categoryModal')">✕</button>
+      </div>
+      <form id="categoryForm">
+        <div class="form-group">
+          <label for="newCategoryName">اسم التصنيف</label>
+          <input type="text" id="newCategoryName" class="form-control" required placeholder="مثال: السيرة النبوية" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('categoryModal')">إلغاء</button>
+          <button type="submit" class="btn btn-primary">إضافة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة فائدة / تلخيص -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة بطاقة فائدة</h3>
+        <button class="icon-btn" onclick="closeModal('noteModal')">✕</button>
+      </div>
+      <form id="noteForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="noteBook">الكتاب</label>
+            <select id="noteBook" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="notePage">رقم الصفحة</label>
+            <input type="text" id="notePage" class="form-control" placeholder="مثلاً: 45" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="noteType">النوع</label>
+            <select id="noteType" class="form-control">
+              <option value="quote">فائدة / اقتباس</option>
+              <option value="summary">تلخيص</option>
+              <option value="idea">فكرة للبحث</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="noteTags">وسوم (افصل بينها بفاصلة)</label>
+            <input type="text" id="noteTags" class="form-control" placeholder="تربية، قراءة، منهجية" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="noteContent">نص الفائدة أو التلخيص</label>
+          <textarea id="noteContent" class="form-control" rows="5" required placeholder="اكتب الفائدة أو التلخيص هنا..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('noteModal')">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ البطاقة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة كتابة / تعديل مقال -->
+  <div class="modal-backdrop" id="postModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="postModalTitle">مقال جديد</h3>
+        <button class="icon-btn" onclick="closeModal('postModal')">✕</button>
+      </div>
+      <form id="postForm">
+        <input type="hidden" id="postId" />
+        <div class="form-group">
+          <label for="postTitle">عنوان المقال</label>
+          <input type="text" id="postTitle" class="form-control" required placeholder="عنوان معبّر لمقالك..." />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="postCategory">التصنيف / الوسم</label>
+            <input type="text" id="postCategory" class="form-control" placeholder="مثلاً: خواطر القراءة" />
+          </div>
+          <div class="form-group">
+            <label for="postStatus">الحالة</label>
+            <select id="postStatus" class="form-control">
+              <option value="published">منشور</option>
+              <option value="draft">مسودة</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="postContent">محتوى المقال</label>
+          <textarea id="postContent" class="form-control" rows="10" required placeholder="اكتب بحرية وتركيز..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('postModal')">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ المقال</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة قراءة مقال كامل -->
+  <div class="modal-backdrop" id="readPostModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="readPostTitle">عنوان المقال</h3>
+        <button class="icon-btn" onclick="closeModal('readPostModal')">✕</button>
+      </div>
+      <div id="readPostMeta" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;"></div>
+      <div id="readPostBody" class="article-body"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--border-color);">
+        <button class="btn btn-secondary" onclick="closeModal('readPostModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- حاوية الإشعارات (Toasts) -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* =========================================
+       1. إدارة البيانات والحفظ في localStorage
+       ========================================= */
+    const STORAGE_KEY = 'reading_blog_notebook_v1';
+    const THEME_KEY = 'reading_blog_theme_v1';
+
+    function formatDateISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getPastDateISO(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return formatDateISO(d);
+    }
+
+    function getDefaultData() {
+      const today = formatDateISO();
+      return {
+        categories: ['أصول التربية', 'الأدب والتاريخ', 'الفقه والقضاء', 'الأمن السيبراني', 'تطوير الذات'],
+        books: [
+          {
+            id: 'b_1',
+            title: 'العقد الفريد',
+            author: 'ابن عبد ربه الأندلسي',
+            category: 'الأدب والتاريخ',
+            totalPages: 420,
+            readPages: 135,
+            status: 'reading'
+          },
+          {
+            id: 'b_2',
+            title: 'مقدمة في أصول التربية الإسلامية',
+            author: 'نموذج قراءة',
+            category: 'أصول التربية',
+            totalPages: 280,
+            readPages: 90,
+            status: 'reading'
+          },
+          {
+            id: 'b_3',
+            title: 'الرسالة',
+            author: 'الإمام الشافعي',
+            category: 'الفقه والقضاء',
+            totalPages: 310,
+            readPages: 310,
+            status: 'completed'
+          }
+        ],
+        notes: [
+          {
+            id: 'n_1',
+            bookId: 'b_1',
+            page: '45',
+            type: 'quote',
+            tags: ['بلاغة', 'أدب', 'حفظ'],
+            content: 'من أراد أن يكتب بأسلوب رصين فعليه بإدمان النظر في كلام المتقدمين، فإن الأسلوب يكتسب بالتذوق والممارسة قبل القواعد النظرية.',
+            date: getPastDateISO(2)
+          },
+          {
+            id: 'n_2',
+            bookId: 'b_2',
+            page: '78',
+            type: 'summary',
+            tags: ['تربية', 'منهجية'],
+            content: 'القدوة العملية أبلغ أثراً في بناء القيم من الوعظ المباشر؛ لأن المتعلم يلاحظ السلوك التطبيقي في المواقف اليومية فيحاكي المعنى لا مجرد اللفظ.',
+            date: getPastDateISO(1)
+          },
+          {
+            id: 'n_3',
+            bookId: 'b_3',
+            page: '112',
+            type: 'idea',
+            tags: ['بحث', 'أصول'],
+            content: 'فكرة لمقال أو بحث: أثر ضبط المصطلحات العلمية في تقليل الخلاف الفكري والوصول إلى نتائج دقيقة عند مراجعة النصوص التراثية.',
+            date: today
+          }
+        ],
+        blogPosts: [
+          {
+            id: 'p_1',
+            title: 'كيف نحفظ فوائد الكتب دون أن نضيعها في الهوامش؟',
+            category: 'خواطر القراءة',
+            status: 'published',
+            content: 'كثيراً ما نقرأ كتاباً نافعاً ونضع خطوطاً كثيرة تحت عبارات بديعة، ثم تمر الأشهر وتبقى تلك الفوائد حبيسة الأوراق دون مراجعة أو توظيف.\n\nالفكرة في هذا الدفتر البسيط هي تحويل القراءة من استهلاك سريع إلى بناء تراكمي: كل فائدة تُكتب في بطاقة مستقلة مع رقم الصفحة، ثم يُعاد تدويرها عبر المراجعة التفاعلية والكتابة الحرة. عندها تصبح المكتبة عقلاً ثانياً يعود إليك وقت الحاجة.',
+            date: today
+          }
+        ],
+        readingLogs: {
+          [getPastDateISO(5)]: 12,
+          [getPastDateISO(4)]: 20,
+          [getPastDateISO(3)]: 8,
+          [getPastDateISO(2)]: 25,
+          [getPastDateISO(1)]: 18,
+          [today]: 15
+        }
+      };
+    }
+
+    let state = loadState();
+    let activeBookCategory = 'all';
+    let activeBlogStatus = 'all';
+    let activeReviewMode = 'flashcard';
+    let currentReviewNoteId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('تعذر الحفظ المحلي، تحقق من مساحة المتصفح');
+      }
+    }
+
+    /* =========================================
+       2. أدوات مساعدة (Escape, Toast, Copy, Theme)
+       ========================================= */
+    function escapeHTML(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function copyText(text, successMsg = 'تم النسخ إلى الحافظة') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('تعذر النسخ تلقائياً');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const label = document.getElementById('themeLabel');
+      if (label) label.textContent = theme === 'dark' ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي';
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || 'dark';
+      applyTheme(saved);
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+        });
+      });
+    }
+
+    function getBookById(id) {
+      return state.books.find(b => b.id === id);
+    }
+
+    function getStatusLabel(status) {
+      return status === 'reading' ? 'أقرأه حالياً' : status === 'completed' ? 'أتممته' : 'قائمة الانتظار';
+    }
+
+    function getNoteTypeInfo(type) {
+      if (type === 'summary') return { label: 'تلخيص', cls: 'badge-blue', cardCls: 'type-summary' };
+      if (type === 'idea') return { label: 'فكرة للبحث', cls: 'badge-amber', cardCls: 'type-idea' };
+      return { label: 'فائدة / اقتباس', cls: 'badge-sage', cardCls: '' };
+    }
+
+    /* =========================================
+       3. التنقل بين الأقسام والنوافذ
+       ========================================= */
+    function switchTab(tabName) {
+      document.querySelectorAll('.section-view').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'books') renderBooks();
+      if (tabName === 'notes') renderNotes();
+      if (tabName === 'blog') renderBlog();
+      if (tabName === 'review') renderReview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    /* =========================================
+       4. لوحة التحكم (Dashboard)
+       ========================================= */
+    function renderDashboard() {
+      const today = formatDateISO();
+      const todayPages = Number(state.readingLogs[today] || 0);
+      const totalPagesRead = Object.values(state.readingLogs).reduce((a, b) => a + Number(b || 0), 0);
+      const currentReadingBooks = state.books.filter(b => b.status === 'reading');
+
+      // التاريخ بالعربي
+      try {
+        document.getElementById('todayDateText').textContent = new Date().toLocaleDateString('ar-SA', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+      } catch (e) {
+        document.getElementById('todayDateText').textContent = today;
+      }
+
+      document.getElementById('dashboardStats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--accent-sage-soft);color:var(--accent-sage-hover);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">${todayPages}</div>
+            <div class="stat-label">صفحة قرأتها اليوم</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--accent-blue-soft);color:#8fb1c0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">${totalPagesRead}</div>
+            <div class="stat-label">إجمالي الصفحات المقروءة</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--accent-amber-soft);color:#c9a66b;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">${currentReadingBooks.length}</div>
+            <div class="stat-label">كتب أقرؤها حالياً</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--accent-sage-soft);color:var(--accent-sage-hover);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">${state.notes.length}</div>
+            <div class="stat-label">فائدة وتلخيص مدوّن</div>
+          </div>
+        </div>
+      `;
+
+      // قائمة اختيار الكتاب لتسجيل اليوم
+      const quickSelect = document.getElementById('quickLogBook');
+      if (state.books.length === 0) {
+        quickSelect.innerHTML = `<option value="">أضف كتاباً أولاً</option>`;
+      } else {
+        const sorted = [...state.books].sort((a, b) => (a.status === 'reading' ? -1 : 1));
+        quickSelect.innerHTML = sorted.map(b =>
+          `<option value="${escapeHTML(b.id)}">${escapeHTML(b.title)} (${b.readPages}/${b.totalPages})</option>`
+        ).join('');
+      }
+
+      // رسم آخر 7 أيام
+      const days = [];
+      let weekTotal = 0;
+      const dayNames = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = formatDateISO(d);
+        const val = Number(state.readingLogs[key] || 0);
+        weekTotal += val;
+        days.push({ label: i === 0 ? 'اليوم' : dayNames[d.getDay()], val });
+      }
+      const maxVal = Math.max(20, ...days.map(x => x.val));
+      document.getElementById('weekTotalBadge').textContent = `${weekTotal} صفحة هذا الأسبوع`;
+      document.getElementById('weeklyBarChart').innerHTML = days.map(d => {
+        const pct = Math.round((d.val / maxVal) * 100);
+        return `
+          <div class="bar-col">
+            <span class="bar-val">${d.val}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="height:${d.val > 0 ? Math.max(6, pct) : 0}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('weeklyChartLabels').innerHTML = days.map(d => `<span>${d.label}</span>`).join('');
+
+      // تقدم الكتب الحالية
+      const progContainer = document.getElementById('currentBooksProgress');
+      if (currentReadingBooks.length === 0) {
+        progContainer.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p>لا توجد كتب قيد القراءة حالياً.</p><button class="btn btn-primary btn-sm" onclick="openBookModal()">إضافة كتاب جديد</button></div>`;
+      } else {
+        progContainer.innerHTML = currentReadingBooks.map(b => {
+          const pct = Math.min(100, Math.round((b.readPages / Math.max(1, b.totalPages)) * 100));
+          return `
+            <div class="book-card" style="padding:15px;">
+              <div class="card-top">
+                <div>
+                  <div class="book-title" style="font-size:1rem;">${escapeHTML(b.title)}</div>
+                  <div class="book-author">${escapeHTML(b.author)}</div>
+                </div>
+                <span class="badge badge-sage">${escapeHTML(b.category)}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--text-secondary);">
+                <span>${b.readPages} / ${b.totalPages} صفحة</span>
+                <strong>${pct}%</strong>
+              </div>
+              <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <button class="btn btn-secondary btn-sm" onclick="addQuickPages('${b.id}', 5)">+5 صفحات</button>
+                <button class="btn btn-blue btn-sm" onclick="openNoteModal('${b.id}')">+ فائدة</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function addQuickPages(bookId, pages) {
+      const book = getBookById(bookId);
+      if (!book) return;
+      const added = Math.max(1, Number(pages));
+      book.readPages = Math.min(book.totalPages, Number(book.readPages) + added);
+      if (book.readPages >= book.totalPages) {
+        book.status = 'completed';
+      } else if (book.status === 'wishlist') {
+        book.status = 'reading';
+      }
+      const today = formatDateISO();
+      state.readingLogs[today] = Number(state.readingLogs[today] || 0) + added;
+      saveState();
+      showToast(`تم تسجيل ${added} صفحات من "${book.title}"`);
+      renderDashboard();
+      if (document.getElementById('tab-books').classList.contains('active')) renderBooks();
+    }
+
+    document.getElementById('quickLogForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bookId = document.getElementById('quickLogBook').value;
+      const pages = Number(document.getElementById('quickLogPages').value);
+      if (!bookId || pages < 1) return;
+      addQuickPages(bookId, pages);
+      document.getElementById('quickLogPages').value = '';
+    });
+
+    /* =========================================
+       5. المكتبة والتصنيفات (Books)
+       ========================================= */
+    function renderBooks() {
+      const pillsEl = document.getElementById('bookCategoryPills');
+      pillsEl.innerHTML = `<button class="pill ${activeBookCategory === 'all' ? 'active' : ''}" data-cat="all">الكل</button>` +
+        state.categories.map(cat =>
+          `<button class="pill ${activeBookCategory === cat ? 'active' : ''}" data-cat="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`
+        ).join('');
+
+      pillsEl.querySelectorAll('.pill').forEach(p => {
+        p.addEventListener('click', () => {
+          activeBookCategory = p.dataset.cat;
+          renderBooks();
+        });
+      });
+
+      const statusFilter = document.getElementById('bookStatusFilter').value;
+      const filtered = state.books.filter(b => {
+        const matchCat = activeBookCategory === 'all' || b.category === activeBookCategory;
+        const matchStatus = statusFilter === 'all' || b.status === statusFilter;
+        return matchCat && matchStatus;
+      });
+
+      const grid = document.getElementById('booksGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p>لا توجد كتب مطابقة للتصفية الحالية.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(b => {
+        const pct = Math.min(100, Math.round((b.readPages / Math.max(1, b.totalPages)) * 100));
+        const notesCount = state.notes.filter(n => n.bookId === b.id).length;
+        return `
+          <div class="book-card">
+            <div class="card-top">
+              <div>
+                <div class="book-title">${escapeHTML(b.title)}</div>
+                <div class="book-author">${escapeHTML(b.author)}</div>
+              </div>
+              <span class="badge badge-sage">${escapeHTML(b.category)}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span class="badge badge-blue">${getStatusLabel(b.status)}</span>
+              <span class="badge badge-amber">${notesCount} فائدة</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--text-secondary);">
+              <span>قرأت ${b.readPages} من ${b.totalPages} صفحة</span>
+              <strong>${pct}%</strong>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="card-actions">
+              <button class="btn btn-secondary btn-sm" onclick="addQuickPages('${b.id}', 5)">+5 صفحات</button>
+              <button class="btn btn-blue btn-sm" onclick="openNoteModal('${b.id}')">+ فائدة</button>
+              <select class="form-control" style="width:auto;padding:5px 8px;font-size:0.8rem;" onchange="changeBookStatus('${b.id}', this.value)">
+                <option value="reading" ${b.status === 'reading' ? 'selected' : ''}>أقرأه حالياً</option>
+                <option value="completed" ${b.status === 'completed' ? 'selected' : ''}>أتممته</option>
+                <option value="wishlist" ${b.status === 'wishlist' ? 'selected' : ''}>قائمة الانتظار</option>
+              </select>
+              <button class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="deleteBook('${b.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('bookStatusFilter').addEventListener('change', renderBooks);
+
+    function openBookModal() {
+      const sel = document.getElementById('bookCategory');
+      sel.innerHTML = state.categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      document.getElementById('bookForm').reset();
+      openModal('bookModal');
+    }
+
+    document.getElementById('bookForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const totalPages = Math.max(1, Number(document.getElementById('bookTotalPages').value));
+      const readPages = Math.min(totalPages, Math.max(0, Number(document.getElementById('bookReadPages').value || 0)));
+      const newBook = {
+        id: 'b_' + Date.now(),
+        title: document.getElementById('bookTitle').value.trim(),
+        author: document.getElementById('bookAuthor').value.trim(),
+        category: document.getElementById('bookCategory').value,
+        totalPages,
+        readPages,
+        status: document.getElementById('bookStatus').value
+      };
+      state.books.unshift(newBook);
+      saveState();
+      closeModal('bookModal');
+      showToast(`تمت إضافة كتاب "${newBook.title}"`);
+      renderBooks();
+      renderDashboard();
+    });
+
+    function changeBookStatus(bookId, newStatus) {
+      const b = getBookById(bookId);
+      if (!b) return;
+      b.status = newStatus;
+      if (newStatus === 'completed') b.readPages = b.totalPages;
+      saveState();
+      showToast('تم تحديث حالة الكتاب');
+      renderBooks();
+      renderDashboard();
+    }
+
+    function deleteBook(bookId) {
+      const b = getBookById(bookId);
+      if (!b) return;
+      state.books = state.books.filter(x => x.id !== bookId);
+      saveState();
+      showToast(`تم حذف كتاب "${b.title}"`);
+      renderBooks();
+      renderDashboard();
+    }
+
+    function openCategoryModal() {
+      document.getElementById('categoryForm').reset();
+      openModal('categoryModal');
+    }
+
+    document.getElementById('categoryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newCategoryName').value.trim();
+      if (!name) return;
+      if (!state.categories.includes(name)) {
+        state.categories.push(name);
+        saveState();
+        showToast(`تمت إضافة تصنيف "${name}"`);
+      }
+      closeModal('categoryModal');
+      renderBooks();
+    });
+
+    /* =========================================
+       6. الفوائد والتلخيصات (Notes)
+       ========================================= */
+    function renderNotes() {
+      const bookFilterEl = document.getElementById('noteBookFilter');
+      const prevBookVal = bookFilterEl.value || 'all';
+      bookFilterEl.innerHTML = `<option value="all">كل الكتب</option>` +
+        state.books.map(b => `<option value="${escapeHTML(b.id)}">${escapeHTML(b.title)}</option>`).join('');
+      bookFilterEl.value = prevBookVal;
+
+      const search = document.getElementById('noteSearchInput').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('noteTypeFilter').value;
+
+      const filtered = state.notes.filter(n => {
+        const matchBook = bookFilterEl.value === 'all' || n.bookId === bookFilterEl.value;
+        const matchType = typeFilter === 'all' || n.type === typeFilter;
+        const bookTitle = (getBookById(n.bookId)?.title || '').toLowerCase();
+        const tagsStr = (n.tags || []).join(' ').toLowerCase();
+        const matchSearch = !search ||
+          n.content.toLowerCase().includes(search) ||
+          tagsStr.includes(search) ||
+          bookTitle.includes(search);
+        return matchBook && matchType && matchSearch;
+      });
+
+      const grid = document.getElementById('notesGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p>لا توجد فوائد مطابقة للبحث.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => {
+        const book = getBookById(n.bookId);
+        const info = getNoteTypeInfo(n.type);
+        const tagsHtml = (n.tags || []).filter(Boolean).map(t => `<span class="tag">#${escapeHTML(t)}</span>`).join('');
+        return `
+          <div class="note-card ${info.cardCls}">
+            <div class="card-top">
+              <div>
+                <div style="font-weight:800;font-size:0.96rem;">${escapeHTML(book ? book.title : 'كتاب محذوف')}</div>
+                <span style="font-size:0.78rem;color:var(--text-muted);">${escapeHTML(n.date || '')}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                ${n.page ? `<span class="badge badge-amber">ص: ${escapeHTML(n.page)}</span>` : ''}
+                <span class="badge ${info.cls}">${info.label}</span>
+              </div>
+            </div>
+            <div class="note-content">${escapeHTML(n.content)}</div>
+            ${tagsHtml ? `<div class="tags-list">${tagsHtml}</div>` : ''}
+            <div class="card-actions">
+              <button class="btn btn-secondary btn-sm" onclick="copyNoteFormatted('${n.id}')">نسخ مع التوثيق</button>
+              <button class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="deleteNote('${n.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('noteSearchInput').addEventListener('input', renderNotes);
+    document.getElementById('noteBookFilter').addEventListener('change', renderNotes);
+    document.getElementById('noteTypeFilter').addEventListener('change', renderNotes);
+
+    function openNoteModal(preselectBookId = '') {
+      const sel = document.getElementById('noteBook');
+      if (state.books.length === 0) {
+        showToast('أضف كتاباً أولاً لتتمكن من ربط الفائدة به');
+        openBookModal();
+        return;
+      }
+      sel.innerHTML = state.books.map(b => `<option value="${escapeHTML(b.id)}">${escapeHTML(b.title)}</option>`).join('');
+      document.getElementById('noteForm').reset();
+      if (preselectBookId) sel.value = preselectBookId;
+      openModal('noteModal');
+    }
+
+    document.getElementById('noteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawTags = document.getElementById('noteTags').value;
+      const tags = rawTags.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      const note = {
+        id: 'n_' + Date.now(),
+        bookId: document.getElementById('noteBook').value,
+        page: document.getElementById('notePage').value.trim(),
+        type: document.getElementById('noteType').value,
+        tags,
+        content: document.getElementById('noteContent').value.trim(),
+        date: formatDateISO()
+      };
+      state.notes.unshift(note);
+      saveState();
+      closeModal('noteModal');
+      showToast('تم حفظ بطاقة الفائدة بنجاح');
+      renderNotes();
+      renderDashboard();
+    });
+
+    function copyNoteFormatted(noteId) {
+      const n = state.notes.find(x => x.id === noteId);
+      if (!n) return;
+      const book = getBookById(n.bookId);
+      const source = book ? `${book.title}${book.author ? ' - ' + book.author : ''}` : 'مصدر غير محدد';
+      const pageTxt = n.page ? ` (ص: ${n.page})` : '';
+      copyText(`«${n.content}»\n— المصدر: ${source}${pageTxt}`, 'تم نسخ الفائدة مع التوثيق');
+    }
+
+    function deleteNote(noteId) {
+      state.notes = state.notes.filter(x => x.id !== noteId);
+      saveState();
+      showToast('تم حذف البطاقة');
+      renderNotes();
+      renderDashboard();
+    }
+
+    document.getElementById('exportNotesTextBtn').addEventListener('click', () => {
+      if (state.notes.length === 0) {
+        showToast('لا توجد فوائد لتصديرها');
+        return;
+      }
+      const lines = state.notes.map((n, i) => {
+        const book = getBookById(n.bookId);
+        const source = book ? `${book.title} (${book.author || ''})` : 'مصدر غير محدد';
+        const page = n.page ? ` | ص: ${n.page}` : '';
+        return `${i + 1}. [${getNoteTypeInfo(n.type).label}] ${source}${page}\n${n.content}\n`;
+      }).join('\n---\n\n');
+      copyText(lines, 'تم نسخ جميع الفوائد كنص منسق إلى الحافظة');
+    });
+
+    /* =========================================
+       7. المدونة والكتابات الحرة (Blog)
+       ========================================= */
+    function renderBlog() {
+      const filtered = state.blogPosts.filter(p => activeBlogStatus === 'all' || p.status === activeBlogStatus);
+      const grid = document.getElementById('blogGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p>لا توجد مقالات في هذا القسم بعد.</p></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(p => {
+        const excerpt = p.content.length > 150 ? p.content.slice(0, 150) + '...' : p.content;
+        return `
+          <div class="post-card">
+            <div class="card-top">
+              <div class="post-title">${escapeHTML(p.title)}</div>
+              <span class="badge ${p.status === 'published' ? 'badge-sage' : 'badge-amber'}">${p.status === 'published' ? 'منشور' : 'مسودة'}</span>
+            </div>
+            <div style="display:flex;gap:8px;font-size:0.8rem;color:var(--text-muted);">
+              ${p.category ? `<span>${escapeHTML(p.category)}</span> •` : ''}
+              <span>${escapeHTML(p.date || '')}</span>
+            </div>
+            <p style="font-size:0.93rem;color:var(--text-secondary);line-height:1.7;">${escapeHTML(excerpt)}</p>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" onclick="readPost('${p.id}')">قراءة</button>
+              <button class="btn btn-secondary btn-sm" onclick="openPostModal('${p.id}')">تعديل</button>
+              <button class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="deletePost('${p.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('#blogStatusPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#blogStatusPills .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeBlogStatus = btn.dataset.status;
+        renderBlog();
+      });
+    });
+
+    function openPostModal(editId = '') {
+      document.getElementById('postForm').reset();
+      document.getElementById('postId').value = editId;
+      if (editId) {
+        const p = state.blogPosts.find(x => x.id === editId);
+        if (!p) return;
+        document.getElementById('postModalTitle').textContent = 'تعديل المقال';
+        document.getElementById('postTitle').value = p.title;
+        document.getElementById('postCategory').value = p.category || '';
+        document.getElementById('postStatus').value = p.status;
+        document.getElementById('postContent').value = p.content;
+      } else {
+        document.getElementById('postModalTitle').textContent = 'مقال جديد';
+      }
+      openModal('postModal');
+    }
+
+    document.getElementById('postForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('postId').value;
+      const payload = {
+        title: document.getElementById('postTitle').value.trim(),
+        category: document.getElementById('postCategory').value.trim(),
+        status: document.getElementById('postStatus').value,
+        content: document.getElementById('postContent').value.trim(),
+        date: formatDateISO()
+      };
+      if (id) {
+        const idx = state.blogPosts.findIndex(x => x.id === id);
+        if (idx > -1) state.blogPosts[idx] = { ...state.blogPosts[idx], ...payload };
+        showToast('تم تحديث المقال');
+      } else {
+        state.blogPosts.unshift({ id: 'p_' + Date.now(), ...payload });
+        showToast('تم حفظ المقال في مدونتك');
+      }
+      saveState();
+      closeModal('postModal');
+      renderBlog();
+    });
+
+    function readPost(id) {
+      const p = state.blogPosts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('readPostTitle').textContent = p.title;
+      document.getElementById('readPostMeta').innerHTML = `
+        <span class="badge ${p.status === 'published' ? 'badge-sage' : 'badge-amber'}">${p.status === 'published' ? 'منشور' : 'مسودة'}</span>
+        ${p.category ? `<span class="badge badge-blue">${escapeHTML(p.category)}</span>` : ''}
+        <span class="badge" style="border-color:var(--border-color);color:var(--text-muted);">${escapeHTML(p.date || '')}</span>
+      `;
+      document.getElementById('readPostBody').textContent = p.content;
+      openModal('readPostModal');
+    }
+
+    function deletePost(id) {
+      state.blogPosts = state.blogPosts.filter(x => x.id !== id);
+      saveState();
+      showToast('تم حذف المقال');
+      renderBlog();
+    }
+
+    /* =========================================
+       8. المراجعة التفاعلية (Review & Quiz)
+       ========================================= */
+    document.querySelectorAll('[data-rmode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-rmode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeReviewMode = btn.dataset.rmode;
+        renderReview();
+      });
+    });
+
+    function pickRandomNote(excludeId = null) {
+      if (state.notes.length === 0) return null;
+      if (state.notes.length === 1) return state.notes[0];
+      const pool = state.notes.filter(n => n.id !== excludeId);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderReview() {
+      const area = document.getElementById('reviewArea');
+      if (state.notes.length === 0) {
+        area.innerHTML = `<div class="empty-state"><p>أضف بعض الفوائد والتلخيصات أولاً لتفعيل المراجعة التفاعلية.</p><button class="btn btn-primary" onclick="openNoteModal()">+ إضافة أول فائدة</button></div>`;
+        return;
+      }
+
+      const note = (currentReviewNoteId && state.notes.find(n => n.id === currentReviewNoteId)) || pickRandomNote();
+      currentReviewNoteId = note.id;
+      const book = getBookById(note.bookId);
+      const bookTitle = book ? book.title : 'كتابك';
+      const info = getNoteTypeInfo(note.type);
+
+      if (activeReviewMode === 'flashcard') {
+        area.innerHTML = `
+          <div class="flashcard">
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+              <span class="badge ${info.cls}">${info.label}</span>
+              ${note.page ? `<span class="badge badge-amber">ص: ${escapeHTML(note.page)}</span>` : ''}
+            </div>
+            <h3 style="font-size:1.25rem;margin-bottom:10px;line-height:1.6;">
+              ماذا تذكر من ${info.label} دوّنته من كتاب «${escapeHTML(bookTitle)}»${note.page ? ` صفحة ${escapeHTML(note.page)}` : ''}؟
+            </h3>
+            ${note.tags && note.tags.length ? `<div class="tags-list" style="justify-content:center;margin-bottom:18px;">${note.tags.map(t => `<span class="tag">#${escapeHTML(t)}</span>`).join('')}</div>` : ''}
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+              <button class="btn btn-primary" onclick="document.getElementById('flashcardAns').classList.toggle('visible')">اكشف الفائدة / أخفها</button>
+              <button class="btn btn-secondary" onclick="nextReviewNote()">مراجعة فائدة أخرى</button>
+            </div>
+            <div class="flashcard-answer" id="flashcardAns">${escapeHTML(note.content)}</div>
+          </div>
+        `;
+      } else if (activeReviewMode === 'discussion') {
+        const prompts = [
+          'كيف يمكن تطبيق هذه الفكرة عملياً في يومك أو بحثك الحالي؟',
+          'هل تتفق مع هذا الطرح بالكامل، أم ترى له استثناءً أو قيداً معيناً؟ ولماذا؟',
+          'لو طُلب منك تلخيص هذه الفائدة في جملة واحدة لصديق، ماذا ستقول؟'
+        ];
+        const promptQ = prompts[Math.floor(Math.random() * prompts.length)];
+        area.innerHTML = `
+          <div class="card" style="max-width:760px;margin:0 auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <span class="badge badge-blue">نقاش وتأمل ذاتي • ${escapeHTML(bookTitle)}</span>
+              <button class="btn btn-secondary btn-sm" onclick="nextReviewNote()">تغيير الفائدة</button>
+            </div>
+            <div class="note-content" style="padding:14px;background:var(--bg-input);border-radius:var(--radius-sm);border-right:4px solid var(--accent-sage);margin-bottom:16px;">
+              ${escapeHTML(note.content)}
+            </div>
+            <p style="font-weight:800;margin-bottom:10px;color:var(--accent-sage-hover);">${promptQ}</p>
+            <textarea id="reflectionText" class="form-control" rows="4" placeholder="اكتب تأملك أو إجابتك هنا..."></textarea>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+              <button class="btn btn-primary" onclick="saveReflectionAsDraft('${note.id}')">حفظ التأمل كمسودة مقال</button>
+              <button class="btn btn-secondary" onclick="saveReflectionAsNote('${note.id}')">حفظ كفائدة جديدة</button>
+            </div>
+          </div>
+        `;
+      } else {
+        // اختبار سريع: أي كتاب ينتمي إليه هذا الاقتباس؟ أو اختيار متعدد
+        const uniqueBooks = state.books.filter(b => b.id !== note.bookId);
+        const options = [{ id: note.bookId, title: bookTitle, correct: true }];
+        while (options.length < Math.min(3, uniqueBooks.length + 1)) {
+          const rand = uniqueBooks[Math.floor(Math.random() * uniqueBooks.length)];
+          if (!options.some(o => o.id === rand.id)) {
+            options.push({ id: rand.id, title: rand.title, correct: false });
+          }
+        }
+        options.sort(() => Math.random() - 0.5);
+
+        area.innerHTML = `
+          <div class="card" style="max-width:760px;margin:0 auto;">
+            <span class="badge badge-amber" style="margin-bottom:12px;">اختبار سريع</span>
+            <h3 style="margin-bottom:12px;">إلى أي كتاب تنتمي هذه الفائدة أو التلخيص؟</h3>
+            <div class="note-content" style="padding:14px;background:var(--bg-input);border-radius:var(--radius-sm);margin-bottom:18px;">
+              ${escapeHTML(note.content)}
+            </div>
+            <div id="quizOptions">
+              ${options.map(o => `<button class="quiz-option" onclick="answerQuiz(this, ${o.correct})">${escapeHTML(o.title)}</button>`).join('')}
+            </div>
+            <div id="quizFeedback" style="margin-top:12px;font-weight:700;"></div>
+            <div style="margin-top:16px;">
+              <button class="btn btn-secondary btn-sm" onclick="nextReviewNote()">سؤال جديد</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function nextReviewNote() {
+      const next = pickRandomNote(currentReviewNoteId);
+      if (next) currentReviewNoteId = next.id;
+      renderReview();
+    }
+
+    function answerQuiz(btn, isCorrect) {
+      document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      const fb = document.getElementById('quizFeedback');
+      fb.textContent = isCorrect ? 'إجابة صحيحة! أحسنت المراجعة.' : 'إجابة غير صحيحة، راجع الفائدة لتثبت أكثر.';
+      fb.style.color = isCorrect ? 'var(--accent-sage-hover)' : 'var(--accent-danger)';
+    }
+
+    function saveReflectionAsDraft(noteId) {
+      const txt = document.getElementById('reflectionText').value.trim();
+      if (!txt) { showToast('اكتب تأملك أولاً'); return; }
+      const note = state.notes.find(n => n.id === noteId);
+      const bookTitle = getBookById(note?.bookId)?.title || 'قراءة';
+      state.blogPosts.unshift({
+        id: 'p_' + Date.now(),
+        title: `تأمل حول فائدة من كتاب ${bookTitle}`,
+        category: 'تأملات',
+        status: 'draft',
+        content: `الفائدة الأصلية:\n«${note ? note.content : ''}»\n\nتأملي:\n${txt}`,
+        date: formatDateISO()
+      });
+      saveState();
+      showToast('تم حفظ التأمل كمسودة في المدونة');
+      document.getElementById('reflectionText').value = '';
+    }
+
+    function saveReflectionAsNote(noteId) {
+      const txt = document.getElementById('reflectionText').value.trim();
+      if (!txt) { showToast('اكتب تأملك أولاً'); return; }
+      const note = state.notes.find(n => n.id === noteId);
+      state.notes.unshift({
+        id: 'n_' + Date.now(),
+        bookId: note ? note.bookId : (state.books[0]?.id || ''),
+        page: note?.page || '',
+        type: 'idea',
+        tags: ['تأمل', 'مراجعة'],
+        content: txt,
+        date: formatDateISO()
+      });
+      saveState();
+      showToast('تم حفظ التأمل كبطاقة فائدة جديدة');
+      document.getElementById('reflectionText').value = '';
+    }
+
+    /* =========================================
+       9. النسخ الاحتياطي (تصدير / استيراد JSON)
+       ========================================= */
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reading-notebook-backup-${formatDateISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية بنجاح');
+    }
+
+    document.getElementById('exportJsonBtn').addEventListener('click', exportBackup);
+    document.getElementById('mobileBackupBtn').addEventListener('click', exportBackup);
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.books) && Array.isArray(parsed.notes)) {
+            state = parsed;
+            saveState();
+            showToast('تم استيراد النسخة الاحتياطية بنجاح');
+            renderDashboard();
+          } else {
+            showToast('ملف النسخة الاحتياطية غير صالح');
+          }
+        } catch (err) {
+          showToast('تعذر قراءة الملف');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    /* =========================================
+       10. التشغيل الأولي
+       ========================================= */
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    initTheme();
+    renderDashboard();
+  </script>
+</body>
+</html>
